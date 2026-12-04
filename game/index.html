@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>HOT LETTER — every word must carry the hot letter</title>
+<style>
+  :root {
+    --bg: #17100b;
+    --panel: #241a12;
+    --panel-2: #2e2115;
+    --cream: #fff3e0;
+    --dim: #c9a37e;
+    --hot: #ff7a1a;
+    --ember: #ff3d00;
+    --gold: #ffc93c;
+    --good: #7ddb6a;
+    --bad: #ff6b5e;
+    --tile: #f5e6c8;
+    --tile-ink: #2a1a0c;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--cream);
+    font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif; }
+  body { display: flex; flex-direction: column; align-items: center; }
+  .app { width: 100%; max-width: 1280px; min-height: 100vh; padding: 8px 16px;
+    display: flex; flex-direction: column; gap: 8px; }
+  header { display: flex; align-items: center; gap: 18px; }
+  .brand { font-size: 26px; font-weight: 900; letter-spacing: 1px; white-space: nowrap; }
+  .brand .flame { color: var(--hot); }
+  .brand small { display: block; font-size: 12px; font-weight: 400; color: var(--dim); letter-spacing: 0; }
+  .hot-badge { margin-left: auto; display: flex; align-items: center; gap: 10px;
+    background: linear-gradient(135deg, #ff3d00, #ff7a1a); border-radius: 12px; padding: 4px 14px 4px 12px;
+    box-shadow: 0 0 22px rgba(255, 90, 0, .55); }
+  .hot-badge span { font-size: 12px; font-weight: 700; letter-spacing: 2px; }
+  #hot-letter { font-size: 34px; font-weight: 900; line-height: 1; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.35); }
+  .scorebox { text-align: right; line-height: 1.1; }
+  .scorebox .label { font-size: 11px; letter-spacing: 2px; color: var(--dim); }
+  #score { font-size: 28px; font-weight: 900; color: var(--gold); }
+  .scorebox .best { font-size: 12px; color: var(--dim); }
+  .timebox { width: 150px; }
+  .timebox .row { display: flex; justify-content: space-between; font-size: 12px; color: var(--dim); }
+  #time-left { color: var(--cream); font-weight: 700; font-size: 15px; }
+  #time-bar { height: 10px; background: #3a2a1a; border-radius: 6px; overflow: hidden; margin-top: 4px; }
+  #time-bar-fill { display: block; height: 100%; width: 100%; background: var(--gold); border-radius: 6px; }
+  #time-bar-fill.low { background: var(--ember); }
+  main { flex: 1; display: grid; grid-template-columns: 300px 1fr 300px; gap: 12px; min-height: 0; }
+  aside, .center { background: var(--panel); border: 1px solid #3a2a1a; border-radius: 14px; padding: 10px 12px; }
+  h2 { margin: 0 0 6px; font-size: 13px; letter-spacing: 2px; color: var(--gold); }
+  .howto ol { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.4; }
+  .howto li { margin-bottom: 4px; }
+  .howto li b { color: var(--hot); }
+  .controls { font-size: 11.5px; color: var(--dim); line-height: 1.45; margin: 8px 0 0; }
+  .streakbox { margin-top: 8px; font-size: 14px; }
+  #streak { font-size: 22px; color: var(--hot); font-weight: 900; }
+  #streak-note { display: block; font-size: 12px; color: var(--dim); margin-top: 2px; }
+  .message { margin: 8px 0 0; min-height: 40px; font-size: 14px; font-weight: 700; line-height: 1.35;
+    padding: 7px 10px; border-radius: 10px; background: var(--panel-2); }
+  .message.good { color: var(--good); }
+  .message.bad { color: var(--bad); }
+  .message.info { color: var(--cream); }
+  .center { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+  .wordbar { min-height: 34px; width: 100%; text-align: center; font-size: 24px; font-weight: 900;
+    letter-spacing: 6px; color: var(--cream); border-bottom: 2px dashed #4a3421; padding-bottom: 4px; }
+  .wordbar.empty { color: var(--dim); font-size: 16px; letter-spacing: 2px; font-weight: 400; }
+  .wordbar.has-hot { color: var(--gold); }
+  .grid { display: grid; grid-template-columns: repeat(5, 54px); grid-auto-rows: 54px; gap: 6px; }
+  .tile { font-family: inherit; font-size: 26px; font-weight: 900; color: var(--tile-ink);
+    background: var(--tile); border: none; border-radius: 10px; cursor: pointer;
+    box-shadow: 0 3px 0 #b89b62; touch-action: none; user-select: none; padding: 0; }
+  .tile:hover { filter: brightness(1.07); }
+  .tile.hot { outline: 3px solid var(--hot); outline-offset: -3px; }
+  .tile.selected { background: var(--hot); color: #fff; box-shadow: 0 3px 0 #b34a00; transform: translateY(1px); }
+  .tile.picked { outline: 3px solid #fff; outline-offset: -3px; }
+  .tile.hint { animation: pulse 0.7s infinite alternate; }
+  @keyframes pulse { from { background: var(--gold); } to { background: #ffe9a8; } }
+  .actions { display: flex; gap: 8px; width: 100%; justify-content: center; }
+  button { font-family: inherit; font-size: 14px; font-weight: 700; color: var(--cream);
+    background: #3a2a1a; border: 1px solid #55402a; border-radius: 10px; padding: 7px 14px; cursor: pointer; }
+  button:hover:not(:disabled) { filter: brightness(1.2); }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: linear-gradient(135deg, #ff3d00, #ff7a1a); border: none; color: #fff; }
+  #found-list { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+  #found-list li { display: flex; justify-content: space-between; padding: 3px 0;
+    border-bottom: 1px dashed #3a2a1a; }
+  #found-list li b { letter-spacing: 2px; }
+  #found-list li span { color: var(--gold); font-weight: 700; }
+  #found-list li.dim { color: var(--dim); font-weight: 400; }
+  .scoring { margin-top: 10px; font-size: 12px; color: var(--dim); line-height: 1.5; }
+  .scoring p { margin: 0 0 6px; }
+  .overlay { position: fixed; inset: 0; background: rgba(12, 7, 4, .88); display: none;
+    align-items: center; justify-content: center; z-index: 10; padding: 16px; }
+  .overlay.show { display: flex; }
+  .card { background: var(--panel); border: 1px solid #55402a; border-radius: 18px; max-width: 640px;
+    width: 100%; padding: 22px 28px; text-align: center; box-shadow: 0 0 60px rgba(255, 90, 0, .25); }
+  .card h1 { margin: 0; font-size: 52px; font-weight: 900; letter-spacing: 2px; }
+  .card h1 .flame { color: var(--hot); }
+  .card .tag { font-size: 17px; color: var(--gold); font-weight: 700; margin: 4px 0 12px; }
+  .card ol { text-align: left; font-size: 17px; line-height: 1.5; margin: 0 auto 12px; max-width: 520px; }
+  .card ol b { color: var(--hot); }
+  .card .controls { font-size: 14px; }
+  .card .bigbtn { font-size: 20px; padding: 12px 34px; margin-top: 8px; }
+  .card .best-line { color: var(--dim); font-size: 14px; margin-top: 10px; }
+  #final-rank { font-size: 30px; font-weight: 900; color: var(--gold); letter-spacing: 2px; }
+  .final-score { font-size: 64px; font-weight: 900; line-height: 1; color: var(--cream); margin: 6px 0; }
+  .final-stats { font-size: 16px; line-height: 1.6; color: var(--dim); }
+  .final-stats b { color: var(--cream); }
+  #final-words { font-size: 14px; color: var(--dim); margin-top: 8px; word-spacing: 4px; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; }
+    .brand { font-size: 22px; }
+    #hot-letter { font-size: 30px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><span class="flame">🔥</span> HOT LETTER<small>every word must carry the hot letter</small></div>
+    <div class="hot-badge"><span>HOT<br>LETTER</span><b id="hot-letter">E</b></div>
+    <div class="scorebox">
+      <div class="label">SCORE</div>
+      <div><span id="score">0</span></div>
+      <div class="best">BEST <span id="best-score">0</span></div>
+    </div>
+    <div class="timebox">
+      <div class="row"><span>TIME LEFT</span><span id="time-left">90s</span></div>
+      <div id="time-bar"><i id="time-bar-fill"></i></div>
+    </div>
+  </header>
+  <main>
+    <aside class="left">
+      <section class="howto">
+        <h2>HOW TO PLAY</h2>
+        <ol>
+          <li>Trace <b>3+ letters</b> on the grid to spell a word.</li>
+          <li>Every word MUST contain the <b>hot letter</b> 🔥.</li>
+          <li>Score a word and the hot letter becomes its <b>last letter</b> — so plan your ending.</li>
+          <li>Fast words build a <b>COMBO up to x3</b>. Rare J Q X Z pay +5 each.</li>
+        </ol>
+        <p class="controls">Mouse: drag or click tiles, then Score word. Keyboard: type letters, Enter to score, Backspace to undo, Tab for hint, Space to pause. 90 seconds — how hot can you get?</p>
+      </section>
+      <section class="streakbox">COMBO <b id="streak">x1</b><span id="streak-note">Score fast words to build a combo.</span></section>
+      <p id="message" class="message info" role="status">Trace a word on the grid.</p>
+    </aside>
+    <section class="center">
+      <div id="current-word" class="wordbar empty">Trace a word…</div>
+      <div id="grid" class="grid" role="group" aria-label="Letter grid"></div>
+      <div class="actions">
+        <button id="btn-clear" type="button">Clear</button>
+        <button id="btn-hint" type="button">Hint (<span id="hints-left">3</span>)</button>
+        <button id="btn-pause" type="button">Pause</button>
+        <button id="btn-submit" type="button" class="primary">Score word ⏎</button>
+      </div>
+    </section>
+    <aside class="right">
+      <section>
+        <h2>FOUND WORDS</h2>
+        <ul id="found-list"></ul>
+      </section>
+      <section class="scoring">
+        <h2>SCORING</h2>
+        <p>3 letters 10 · 4 letters 15 · 5 letters 25 · 6 letters 40 · 7 letters 60 · 8 letters 90</p>
+        <p>Rare J Q X Z +5 each. Score another word within 10 seconds to raise the combo: x2, then x3.</p>
+        <p>Used letters burn away and fresh ones drop in. The board always holds a word with the hot letter — you are never stuck.</p>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<div id="overlay-title" class="overlay show">
+  <div class="card">
+    <h1><span class="flame">🔥</span> HOT LETTER</h1>
+    <p class="tag">The word game where one letter rules the round.</p>
+    <ol>
+      <li>Trace <b>3+ letters</b> on the grid to spell a word.</li>
+      <li>Every word MUST contain the <b>hot letter</b>.</li>
+      <li>Score a word and the hot letter becomes its <b>last letter</b>.</li>
+      <li>Chain fast words for a <b>COMBO up to x3</b>. 90 seconds on the clock.</li>
+    </ol>
+    <p class="controls">Mouse: drag or click tiles · Keyboard: type letters, Enter to score, Tab hint, Space pause</p>
+    <button id="btn-start" type="button" class="primary bigbtn">▶ Start playing</button>
+    <p class="best-line">Best score: <span id="title-best">0</span></p>
+  </div>
+</div>
+
+<div id="overlay-paused" class="overlay">
+  <div class="card">
+    <h1>Paused</h1>
+    <p class="tag">The letters are waiting. The clock is not — it is paused too.</p>
+    <button id="btn-resume" type="button" class="primary bigbtn">Resume</button>
+  </div>
+</div>
+
+<div id="overlay-over" class="overlay">
+  <div class="card">
+    <div id="final-rank">WORD SMITH</div>
+    <div class="final-score"><span id="final-score">0</span> pts</div>
+    <p class="final-stats">Best word: <b id="final-best-word">—</b><br>
+    Words found: <b id="final-count">0</b> · Best score: <b id="final-best">0</b></p>
+    <p id="final-words"></p>
+    <button id="btn-again" type="button" class="primary bigbtn">↻ Play again</button>
+  </div>
+</div>
+
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
