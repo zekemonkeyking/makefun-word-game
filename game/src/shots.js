@@ -3,11 +3,7 @@
 // solver (it picks real words off the grid), so the frame is what a short
 // game really looks like and the same seed always gives the same frame.
 import { WORDS } from "./words.js";
-import {
-  dealGrid,
-  ensurePlayable,
-} from "./grid.js";
-import { findWords } from "./grid.js";
+import { dealGrid, ensurePlayable, findWords } from "./grid.js";
 import { HOT_STARTERS } from "./game.js";
 
 // One real word off the board, preferring a mid-length one so the shot
